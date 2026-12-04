@@ -1338,7 +1338,7 @@ module JuFOAM
                     )
                 else # 3
                     fam = (
-                        indices, fam[2][this_mask, :], fam[3][this_mask]
+                        indices, fam[2][this_mask, :], fam[3][this_mask, :]
                     )
                 end
             else
