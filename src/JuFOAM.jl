@@ -599,7 +599,7 @@ module JuFOAM
             return (e1, e2)
         end
 
-        e3 = v[3][i]
+        e3 = v[3][i, :]
 
         (e1, e2, e3)
     end
