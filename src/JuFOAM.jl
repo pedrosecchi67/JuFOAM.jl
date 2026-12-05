@@ -1304,7 +1304,7 @@ module JuFOAM
         face_neighbors::AbstractVector{Ti},
         face_centers::AbstractMatrix{Tf},
         face_normals::AbstractMatrix{Tf},
-        families...
+        families...; length_factor::Real = 2.0f0
     ) where {Tf <: AbstractFloat, Ti <: Integer}
         ncells = max(maximum(face_owners), maximum(face_neighbors))
         partid = zeros(Ti, ncells)
@@ -1340,6 +1340,11 @@ module JuFOAM
                     fam = (
                         indices, fam[2][this_mask, :], fam[3][this_mask, :]
                     )
+
+                    # let's scale the distance to the boundary according to 
+                    # the mesh scaling factor
+                    _, projs, imgs = fam
+                    @. imgs = projs + (imgs - projs) * length_factor
                 end
             else
                 indices = fam
@@ -1409,9 +1414,12 @@ module JuFOAM
         lazy_conversion::Bool = false,
         n_coarsening_iter::Int = 0,
     ) where {Tf <: AbstractFloat, Ti <: Integer}
+        nd = size(face_normals, 2) # spatial dimensionality
         if n_coarsening_iter == 0
-            n_coarsening_iter = size(face_normals, 2) * 2
+            n_coarsening_iter = nd * 2
         end
+
+        length_factor = 2.0f0 ^ (n_coarsening_iter / nd)
 
         to_domain = (a...) -> (
             partitioned ? 
@@ -1459,7 +1467,7 @@ module JuFOAM
             finfo = coarsen_face_info(groups, 
                     face_owners, face_neighbors,
                     face_centers, face_normals,
-                    families...)
+                    families...; length_factor = length_factor)
 
             coarse_dom = to_domain(
                 finfo...
