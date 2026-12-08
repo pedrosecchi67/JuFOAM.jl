@@ -319,9 +319,14 @@ module Turbulence
         fv2 = @. 1.0f0 - χ / (1.0f0 + χ * fv1)
         ft2 = @. Ct3 * exp(-Ct4 * χ ^ 2)
 
-        Ŝ = @. max(Ω + ν̂  * fv2 / (d * κ) ^ 2, 0.3f0 * Ω)
+        d̃ = d
+        if !isnothing(Δ)
+            d̃ = @. min(d, CDES * Δ)
+        end
 
-        r = @. min(ν̂  / (Ŝ * (d * κ) ^ 2), 10.0f0)
+        Ŝ = @. max(Ω + ν̂  * fv2 / (d̃ * κ) ^ 2, 0.3f0 * Ω)
+
+        r = @. min(ν̂  / (Ŝ * (d̃ * κ) ^ 2), 10.0f0)
         g = @. r + Cw2 * (r ^ 6 - r)
 
         fw = @. g * ( (1.0f0 + Cw3 ^ 6) / (g ^ 6 + Cw3 ^ 6) ) ^ (1.0f0 / 6)
@@ -334,10 +339,6 @@ module Turbulence
         # source term
         S = @. Cb1 * (1.0f0 - ft2) * Ŝ * ν̂  + mod2∇ν̃  * Cb2 / σ
         # destruction term
-        d̃ = d
-        if !isnothing(Δ)
-            d̃ = @. min(d, CDES * Δ)
-        end
         @. S += (- (Cw1 * fw - Cb1 * ft2 / κ ^ 2) * (ν̂  / d̃) ^ 2)
 
         (
