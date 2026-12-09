@@ -48,7 +48,7 @@ begin
                 
                 uL, uR = let ∇u = gradient(dom, uf)
                     ν = JST_sensor(dom, u)
-                    MUSCL(dom, u, ∇u; limiter = superbee, D = ν)
+                    MUSCL(dom, u, ∇u; limiter = van_leer, D = ν)
                 end
             end
 

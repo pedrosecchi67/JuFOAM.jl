@@ -1194,8 +1194,12 @@ module JuFOAM
             du = @. un - uo
             @. du += _sign(du) * 1f-14
 
-            ϕo = @. limiter(2 * grado / du - 1)
-            ϕn = @. limiter(2 * gradn / du - 1)
+            ϕo = @. 2 * limiter(2 * grado / du - 1) / (
+                max(2 * grado / du - 1, 0) + 1
+            )
+            ϕn = @. 2 * limiter(2 * gradn / du - 1) / (
+                max(2 * gradn / du - 1, 0) + 1
+            )
 
             (ϕo, ϕn)
         end
