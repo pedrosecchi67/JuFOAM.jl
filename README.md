@@ -38,7 +38,7 @@ dom = Domain(
     "ib_with_distance" => (
         ib_faces2,
         ib_face_projections2,
-        ib_image_point_distances # vector of floats
+        ib_image_points # matrix, each row an image point for a face projection
     )
 )
 ```
