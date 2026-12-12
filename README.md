@@ -231,6 +231,10 @@ pdom(r, u, "wall" => uw) do dom, r, u, (bname, uw)
     uimage = at_images(bdry, u)
     # from cell data, calculate image point values
 
+    # we also have interpolations to face center projections at
+    # boundaries, for the IBM:
+    uprojs = at_projections(bdry, u)
+
     # calculate arbitrary Neumann condition
     du!dn = 1.0f0
     ubdry = uimage .- du!dn .* bdry.distances

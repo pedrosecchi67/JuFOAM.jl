@@ -38,7 +38,7 @@ module JuFOAM
 
     export Domain, PartitionedDomain, AbstractDomain,
         vtk_grid, vtk_save, vtk_multiblock,
-        at_boundary, at_images, interp2boundary,
+        at_boundary, at_images, at_projections, interp2boundary,
         at_owners, at_neighbors, at_faces, green_gauss,
         gradient, divergent, face_gradient, MUSCL, JST_sensor,
         to_backend, 
@@ -71,6 +71,7 @@ module JuFOAM
         η::AbstractVector{Tf}
         normals::AbstractMatrix{Tf}
         image_interpolator::Accumulator
+        projection_interpolator::Accumulator
     end
 
     """
@@ -99,9 +100,14 @@ module JuFOAM
         η = sum((view(face_centers, indices, :) .- projections) .* normals; dims = 2) |> vec
         @. η = 1.0f0 - η / distances
 
-        interpolator = Interpolator(
+        image_interpolator = Interpolator(
             cell_centers, image_points, tree;
             first_index = true, linear = true, k = n_neighbors
+        ) # interpolator to image points
+        projection_interpolator = Interpolator(
+            cell_centers, projections, tree;
+            first_index = true, linear = true, k = n_neighbors,
+            bias = image_points .- projections
         ) # interpolator to image points
 
         areas = face_areas[indices]
@@ -109,7 +115,8 @@ module JuFOAM
         Boundary{Tf, Ti}(
             indices,
             projections, image_points,
-            distances, areas, η, normals, interpolator,
+            distances, areas, η, normals, 
+            image_interpolator, projection_interpolator,
         )
     end
 
@@ -951,6 +958,16 @@ module JuFOAM
     at_images(
         bdry::Boundary, u::AbstractArray
     ) = bdry.image_interpolator(u)
+
+
+    """
+    $TYPEDSIGNATURES
+
+    Obtain values at boundary projection points, given vector of cell values.
+    """
+    at_projections(
+        bdry::Boundary, u::AbstractArray
+    ) = bdry.projection_interpolator(u)
 
     """
     $TYPEDSIGNATURES
