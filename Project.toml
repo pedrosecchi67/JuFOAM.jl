@@ -1,6 +1,6 @@
 name = "JuFOAM"
 uuid = "7f030f63-d69b-426d-831a-d99220375548"
-version = "0.11.1"
+version = "0.11.2"
 authors = ["pedrosecchi67 <pedrosecchimail@gmail.com>"]
 
 [deps]
@@ -20,7 +20,7 @@ DocStringExtensions = "0.10.2"
 HDF5 = "0.17.5"
 KernelAbstractions = "0.10.10"
 LinearAlgebra = "1.13.0"
-NearestNeighbors = "0.4.29"
+NearestNeighbors = "1.1.0"
 Statistics = "1.11.5"
 UUIDs = "1.11.0"
 WriteVTK = "1.22.0"
